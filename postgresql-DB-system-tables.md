@@ -27,8 +27,10 @@
 |relhassubclass|	bool |	 	|如果该表有子表，则为真。|
 |relacl|	aclitem[]|	 	|访问权限。|
     见如下应用示例：
+```SQL
     #查看指定表对象testtable的模式
     postgres=# SELECT relname,relnamespace,nspname FROM pg_class c,pg_namespace n WHERE relname = 'testtable' AND relnamespace = n.oid;
+```
       relname   | relnamespace | nspname
     -------------+--------------+---------
      testtable   |         2200    | public
