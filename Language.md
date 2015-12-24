@@ -12,3 +12,4 @@
 ### [Pear (PHP)](http://pear.php.net/packages.php)
 ### [PyPI (Python)](https://pypi.python.org/pypi)
 ### [Rubygems.org (Ruby)](https://rubygems.org/)
+### [Quicklisp (Common Lisp)](https://www.quicklisp.org)
