@@ -16,16 +16,16 @@
 |reltoastrelid|	oid|	pg_class.oid|	|与此表关联的TOAST表的OID，如果没有为0。TOAST表在一个从属表里"离线"存储大字段。|
 |reltoastidxid|	oid|	|pg_class.oid|	如果是TOAST表，该字段为它索引的OID，如果不是TOAST表则为0。|
 |relhasindex|	bool| 	 	|如果这是一个数据表而且至少有(或者最近有过)一个索引，则为真。它是由CREATE INDEX设置的，但DROP INDEX不会立即将它清除。如果VACUUM发现一个表没有索引，那么它清理 relhasindex。|
-|relisshared|	bool| 	 |	|如果该表在整个集群中由所有数据库共享，则为真。 |
-|relkind|	char|	 |	|r = 普通表，i = 索引，S = 序列，v = 视图， c = 复合类型，s = 特殊，t = TOAST表|
-|relnatts|	int2|	 |	|数据表中用户字段的数量(除了系统字段以外，如oid)。在pg_attribute里肯定有相同数目的数据行。见pg_attribute.attnum.|
+|relisshared|	bool| 	 	|如果该表在整个集群中由所有数据库共享，则为真。 |
+|relkind|	char|	 	|r = 普通表，i = 索引，S = 序列，v = 视图， c = 复合类型，s = 特殊，t = TOAST表|
+|relnatts|	int2|	 	|数据表中用户字段的数量(除了系统字段以外，如oid)。在pg_attribute里肯定有相同数目的数据行。见pg_attribute.attnum.|
 |relchecks|	int2	| 	|表中检查约束的数量，参阅pg_constraint表。|
 |reltriggers|	int2	 |	|表中触发器的数量；参阅pg_trigger表。|
 |relhasoids|	bool	 |	|如果我们为对象中的每行都生成一个OID，则为真。|
 |relhaspkey|	bool	 |	|如果该表存在主键，则为真。|
 |relhasrules| 	bool	 |	|如表有规则就为真；参阅pg_rewrite表。|
 |relhassubclass|	bool |	 	|如果该表有子表，则为真。|
-|relacl|	aclitem[]|	| 	|访问权限。|
+|relacl|	aclitem[]|	 	|访问权限。|
     见如下应用示例：
     #查看指定表对象testtable的模式
     postgres=# SELECT relname,relnamespace,nspname FROM pg_class c,pg_namespace n WHERE relname = 'testtable' AND relnamespace = n.oid;
