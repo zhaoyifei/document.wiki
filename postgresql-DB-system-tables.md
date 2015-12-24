@@ -30,7 +30,7 @@
 ```SQL
     #查看指定表对象testtable的模式
     postgres=# SELECT relname,relnamespace,nspname FROM pg_class c,pg_namespace n WHERE relname = 'testtable' AND relnamespace = n.oid;
-```
+
       relname   | relnamespace | nspname
     -------------+--------------+---------
      testtable   |         2200    | public
@@ -41,8 +41,8 @@
     -------------+----------
      testtable   | postgres
     (1 row)
-
-二、pg_attribute:
+```
+# 二、pg_attribute:
 
     该系统表存储所有表(包括系统表，如pg_class)的字段信息。数据库中的每个表的每个字段在pg_attribute表中都有一行记录。
 
