@@ -94,11 +94,12 @@
 
 | 名字 |	类型 | 引用 | 描述|
 |:--------:|:---------:|:---------------:|:---------:|
-adrelid	oid	pg_class.oid	这个字段所属的表
-adnum	int2	pg_attribute.attnum	字段编号，其规则等同于pg_attribute.attnum
-adbin	text	 	字段缺省值的内部表现形式。
-adsrc	text	 	缺省值的人可读的表现形式。
+|adrelid|	oid|	pg_class.oid|	这个字段所属的表|
+|adnum|	int2|	pg_attribute.attnum|	字段编号，其规则等同于pg_attribute.attnum|
+|adbin|	text|	 	|字段缺省值的内部表现形式。|
+|adsrc|	text|	 	|缺省值的人可读的表现形式。|
     见如下应用示例：
+```SQL
     #查看指定表有哪些字段存在缺省值，同时显示出字段名和缺省值的定义方式
     postgres=# CREATE TABLE testtable2 (i integer DEFAULT 100);
     CREATE TABLE         
@@ -107,41 +108,45 @@ adsrc	text	 	缺省值的人可读的表现形式。
     -------------+----------+---------+-------
      testtable2  | i            |         1  | 100
     (1 row)
-
+```
  
 
-四、pg_authid:
+# 四、pg_authid:
 
     该系统表存储有关数据库认证的角色信息，在PostgreSQL中角色可以表现为用户和组两种形式。对于用户而言只是设置了rolcanlogin标志的角色。由于该表包含口令数据，所以它不是公共可读的。PostgreSQL中提供了另外一个建立在该表之上的系统视图pg_roles，该视图将口令字段填成空白。
 
-名字	类型	引用	描述
-rolname	name	 	角色名称。
-rolsuper	bool	 	角色是否拥有超级用户权限。
-rolcreaterole	bool	 	角色是否可以创建其它角色。
-rolcreatedb	bool	 	角色是否可以创建数据库。
-rolcatupdate	bool	 	角色是否可以直接更新系统表(如果该设置为假，即使超级用户也不能更新系统表)。
-rolcanlogin	bool	 	角色是否可以登录，换句话说，这个角色是否可以给予会话认证标识符。
-rolpassword	text	 	口令(可能是加密的)；如果没有则为NULL。
-rolvaliduntil	timestamptz	 	口令失效时间(只用于口令认证)；如果没有失效期，则为NULL。
-rolconfig	text[]	 	运行时配置变量的会话缺省。
+| 名字 |	类型 | 引用 | 描述|
+|:--------:|:---------:|:---------------:|:---------:|
+|rolname|	name|	 	|角色名称。|
+|rolsuper|	bool|	 	|角色是否拥有超级用户权限。|
+|rolcreaterole|	bool|	 	|角色是否可以创建其它角色。|
+|rolcreatedb|	bool|	 	|角色是否可以创建数据库。|
+|rolcatupdate|	bool|	 	|角色是否可以直接更新系统表(如果该设置为假，即使超级用户也不能更新系统表)。|
+|rolcanlogin|	bool|	 	|角色是否可以登录，换句话说，这个角色是否可以给予会话认证标识符。|
+|rolpassword|	text|	 	|口令(可能是加密的)；如果没有则为NULL。|
+|rolvaliduntil|	timestamptz|	 	|口令失效时间(只用于口令认证)；如果没有失效期，则为NULL。|
+|rolconfig|	text[]|	 	|运行时配置变量的会话缺省。|
     见如下应用示例：
+```SQL
     #从输出结果可以看出口令字段已经被加密。
     postgres=# SELECT rolname,rolpassword FROM pg_authid;
      rolname  |             rolpassword
     -----------+-------------------------------------
      postgres | md5a3556571e93b0d20722ba62be61e8c2d
-   
+  ```
 
-五、pg_auth_members:
+# 五、pg_auth_members:
 
     该系统表存储角色之间的成员关系。
 
-名字	类型	引用	描述
-roleid	oid	pg_authid.oid	组角色的ID。
-member	oid	pg_authid.oid	属于组角色roleid的成员角色的ID。
-grantor	oid	pg_authid.oid	赋予此成员关系的角色的ID。
-admin_option	bool	 	如果具有把其它成员角色加入组角色的权限，则为真。
+| 名字 |	类型 | 引用 | 描述|
+|:--------:|:---------:|:---------------:|:---------:|
+|roleid|	oid|	pg_authid.oid|	组角色的ID。|
+|member|	oid|	pg_authid.oid|	属于组角色roleid的成员角色的ID。|
+|grantor|	oid|	pg_authid.oid|	赋予此成员关系的角色的ID。|
+|admin_option|	bool|	 	|如果具有把其它成员角色加入组角色的权限，则为真。|
     见如下应用示例：
+```SQL
     #1. 先查看角色成员表中有哪些角色之间的隶属关系，在当前结果集中只有一个成员角色隶属于一个组角色，
     #    如果有多个成员角色隶属于同一个组角色，这样将会有多条记录。
     postgres=# SELECT * FROM pg_auth_members ;
@@ -162,27 +167,28 @@ admin_option	bool	 	如果具有把其它成员角色加入组角色的权限，
     ---------
      myuser
     (1 row)
-
-六、pg_constraint:
+```
+# 六、pg_constraint:
 
     该系统表存储PostgreSQL中表对象的检查约束、主键、唯一约束和外键约束。
 
-名字	类型	引用	描述
-conname	name	 	约束名字(不一定是唯一的)。
-connamespace	oid	pg_namespace.oid	包含这个约束的名字空间(模式)的OID。
-contype	char	 	c = 检查约束， f = 外键约束， p = 主键约束， u = 唯一约束
-condeferrable	bool	 	该约束是否可以推迟。
-condeferred	bool	 	缺省时这个约束是否是推迟的？
-conrelid	oid	pg_class.oid	该约束所在的表，如果不是表约束则为0。
-contypid	oid	pg_type.oid	该约束所在的域，如果不是域约束则为0。
-confrelid	oid	pg_class.oid	如果为外键，则指向参照的表，否则为0。
-confupdtype	char	 	外键更新动作代码。
-confdeltype	char	 	外键删除动作代码。
-confmatchtype	char	 	外键匹配类型。
-conkey	int2[]	pg_attribute.attnum	如果是表约束，则是约束控制的字段列表。
-confkey	int2[]	pg_attribute.attnum	如果是外键，则是参照字段的列表。
-conbin	text	 	如果是检查约束，则表示表达式的内部形式。
-consrc	text	 	如果是检查约束，则是表达式的人可读的形式。
+| 名字 |	类型 | 引用 | 描述|
+|:--------:|:---------:|:---------------:|:---------:|
+|conname|	name|	 	|约束名字(不一定是唯一的)。|
+|connamespace|	oid|	pg_namespace.oid|	|包含这个约束的名字空间(模式)的OID。|
+|contype|	char|	 	|c = 检查约束， f = 外键约束， p = 主键约束， u = 唯一约束|
+|condeferrable|	bool|	 	|该约束是否可以推迟。|
+|condeferred|	bool|	 	|缺省时这个约束是否是推迟的？|
+|conrelid|	oid|	pg_class.oid|	该约束所在的表，如果不是表约束则为0。|
+|contypid|	oid|	pg_type.oid|	该约束所在的域，如果不是域约束则为0。|
+|confrelid|	oid|	pg_class.oid|	如果为外键，则指向参照的表，否则为0。|
+|confupdtype|	char|	 	|外键更新动作代码。|
+|confdeltype|	char|	 	|外键删除动作代码。|
+|confmatchtype|	char|	 	|外键匹配类型。|
+|conkey|	int2[]|	pg_attribute.attnum|	如果是表约束，则是约束控制的字段列表。|
+|confkey|	int2[]|	pg_attribute.attnum|	如果是外键，则是参照字段的列表。|
+|conbin|	text|	 	|如果是检查约束，则表示表达式的内部形式。|
+|consrc|	text|	 	|如果是检查约束，则是表达式的人可读的形式。|
 
 七、pg_tablespace:
 
