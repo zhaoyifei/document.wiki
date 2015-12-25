@@ -190,16 +190,18 @@
 |conbin|	text|	 	|如果是检查约束，则表示表达式的内部形式。|
 |consrc|	text|	 	|如果是检查约束，则是表达式的人可读的形式。|
 
-七、pg_tablespace:
+ # 七、pg_tablespace:
 
     该系统表存储表空间的信息。注意：表可以放在特定的表空间里，以帮助管理磁盘布局和解决IO瓶颈。
 
-名字	类型	引用	描述
-spcname	name	 	表空间名称。
-spcowner	oid	pg_authid.oid	表空间的所有者，通常是创建它的角色。
-spclocation	text	 	表空间的位置(目录路径)。
-spcacl	aclitem[]	 	访问权限。
+| 名字 |	类型 | 引用 | 描述|
+|:--------:|:---------:|:---------------:|:---------:|
+|spcname|	name|	 	|表空间名称。|
+|spcowner|	oid|	pg_authid.oid	|表空间的所有者，通常是创建它的角色。|
+|spclocation|	text|	 	|表空间的位置(目录路径)。|
+|spcacl|	aclitem[]|	 	|访问权限。|
     见如下应用示例：
+```SQL
     #1. 创建表空间。
     postgres=# CREATE TABLESPACE my_tablespace LOCATION '/opt/PostgreSQL/9.1/mydata';
     CREATE TABLESPACE
@@ -213,52 +215,56 @@ spcacl	aclitem[]	 	访问权限。
     ---------------+----------+----------------------------
      my_tablespace | postgres | /opt/PostgreSQL/9.1/mydata
     (1 row)
-
-八、pg_namespace:
+```
+# 八、pg_namespace:
 
     该系统表存储名字空间(模式)。
 
-名字	类型	引用	描述
-nspname	name	 	名字空间(模式)的名称。
-nspowner	oid	pg_authid.oid	名字空间(模式)的所有者
-nspacl	aclitem[]	 	访问权限。
-    见如下应用示例：    
+| 名字 |	类型 | 引用 | 描述|
+|:--------:|:---------:|:---------------:|:---------:|
+|nspname|	name|	 	|名字空间(模式)的名称。|
+|nspowner|	oid|	pg_authid.oid	|名字空间(模式)的所有者|
+|nspacl|	aclitem[]|	 	|访问权限。|
+    见如下应用示例：
+```SQL    
     #查看当前数据库public模式的创建者的名称。
     postgres=# SELECT nspname,rolname FROM pg_namespace n, pg_authid a WHERE nspname = 'public' AND nspowner = a.oid;
      nspname | rolname
     ----------+----------
      public    | postgres
     (1 row)
-
-九、pg_database:
+```
+# 九、pg_database:
 
     该系统表存储数据库的信息。和大多数系统表不同的是，在一个集群里该表是所有数据库共享的，即每个集群只有一份pg_database拷贝，而不是每个数据库一份。
 
-名字	类型	引用	描述
-datname	name	 	数据库名称。
-datdba	oid	pg_authid.oid	数据库所有者，通常为创建该数据库的角色。
-encoding	int4	 	数据库的字符编码方式。
-datistemplate	bool	 	如果为真，此数据库可以用于CREATE DATABASE TEMPLATE子句，把新数据库创建为此数据库的克隆。
-datallowconn	bool	 	如果为假，则没有人可以联接到这个数据库。
-datlastsysoid	oid	 	数据库里最后一个系统OID，此值对pg_dump特别有用。
-datvacuumxid	xid	 	 
-datfrozenxid	xid	 	 
-dattablespace	text	pg_tablespace.oid	该数据库的缺省表空间。在这个数据库里，所有pg_class.reltablespace为零的表都将保存在这个表空间里，特别要指出的是，所有非共享的系统表也都存放在这里。
-datconfig	text[]	 	运行时配置变量的会话缺省值。
-datacl	aclitem[]	 	访问权限。
+| 名字 |	类型 | 引用 | 描述|
+|:--------:|:---------:|:---------------:|:---------:|
+|datname|	name|	 	|数据库名称。|
+|datdba|	oid|	|pg_authid.oid|	数据库所有者，通常为创建该数据库的角色。|
+|encoding|	int4|	 	|数据库的字符编码方式。|
+|datistemplate|	bool|	 	|如果为真，此数据库可以用于CREATE DATABASE TEMPLATE子句，把新数据库创建为此数据库的克隆。|
+|datallowconn|	bool|	 	|如果为假，则没有人可以联接到这个数据库。|
+|datlastsysoid|	oid|	 	|数据库里最后一个系统OID，此值对pg_dump特别有用。|
+|datvacuumxid|	xid|	 	| |
+|datfrozenxid|	xid|	 	| |
+|dattablespace|	text|	pg_tablespace.oid|	该数据库的缺省表空间。在这个数据库里，所有pg_class.reltablespace为零的表都将保存在这个表空间里，特别要指出的是，所有非共享的系统表也都存放在这里。|
+|datconfig|	text[]|	 	|运行时配置变量的会话缺省值。|
+|datacl|	aclitem[]|	 	|访问权限。|
 
-十、pg_index:
+# 十、pg_index:
 
     该系统表存储关于索引的一部分信息。其它的信息大多数存储在pg_class。
 
-名字	类型	引用	描述
-indexrelid	oid	pg_class.oid	该索引在pg_class里的记录的OID。
-indrelid	oid	pg_class.oid	索引所在表在pg_class里的记录的OID。
-indnatts	int2	 	索引中的字段数量(拷贝的pg_class.relnatts)。
-indisunique	bool	 	如果为真，该索引是唯一索引。
-indisprimary	bool	 	如果为真，该索引为该表的主键。
-indisclustered	bool	 	如果为真，那么该表在这个索引上建了簇。
-indkey	int2vector	pg_attribute.attnum	该数组的元素数量为indnatts，数组元素值表示建立这个索引时所依赖的字段编号，如1 3，表示第一个字段和第三个字段构成这个索引的键值。如果为0，则表示是表达式索引，而不是基于简单字段的索引。
-indclass	oidvector	pg_opclass.oid	对于构成索引键值的每个字段，这个字段都包含一个指向所使用的操作符表的OID。
-indexprs	text	 	表达式树用于那些非简单字段引用的索引属性。它是一个列表，在indkey里面的每个零条目一个元素。如果所有索引属性都是简单的引用，则为空。
-indpred	text	 	部分索引断言的表达式树。如果不是部分索引， 则是空字串。
+| 名字 |	类型 | 引用 | 描述|
+|:--------:|:---------:|:---------------:|:---------:|
+|indexrelid|	oid|	pg_class.oid|	该索引在pg_class里的记录的OID。|
+|indrelid|	oid|	pg_class.oid|	索引所在表在pg_class里的记录的OID。|
+|indnatts|	int2|	 	|索引中的字段数量(拷贝的pg_class.relnatts)。|
+|indisunique|	bool|	 	|如果为真，该索引是唯一索引。|
+|indisprimary|	bool|	 	|如果为真，该索引为该表的主键。|
+|indisclustered|	bool|	 	|如果为真，那么该表在这个索引上建了簇。|
+|indkey|	int2vector|	pg_attribute.attnum|	该数组的元素数量为indnatts，数组元素值表示建立这个索引时所依赖的字段编号，如1 3，表示第一个字段和第三个字段构成这个索引的键值。如果为0，则表示是表达式索引，而不是基于简单字段的索引。|
+|indclass|	oidvector|	pg_opclass.oid|	对于构成索引键值的每个字段，这个字段都包含一个指向所使用的操作符表的OID。|
+|indexprs|	text|	 	|表达式树用于那些非简单字段引用的索引属性。它是一个列表，在indkey里面的每个零条目一个元素。如果所有索引属性都是简单的引用，则为空。|
+|indpred|	text|	 	|部分索引断言的表达式树。如果不是部分索引， 则是空字串。|
